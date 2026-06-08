@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowCal AI - 智慧拍照熱量紀錄</title>
+    <!-- 引入高質感 Google 字型 Outfit & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- PWA 支援 -->
+    <meta name="theme-color" content="#0B0F19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <!-- 全局背景氛圍光源 -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- 頂部導航欄 -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">🔥</span>
+                <div class="logo-text">
+                    <h1>GlowCal AI</h1>
+                    <p>AI 拍照食物日誌</p>
+                </div>
+            </div>
+            <div class="header-action">
+                <span id="current-date-badge" class="date-badge">2026 年 6 月 2 日</span>
+            </div>
+        </header>
+
+        <!-- 主內容區域 -->
+        <main class="app-main">
+            
+            <!-- 面板 1：儀表板 (Dashboard) -->
+            <section id="panel-dashboard" class="app-panel active">
+                <!-- 每日卡路里環狀進度條 -->
+                <div class="glass-card calorie-summary-card">
+                    <div class="circle-progress-container">
+                        <svg class="circle-progress" viewBox="0 0 120 120">
+                            <circle class="circle-bg" cx="60" cy="60" r="52" />
+                            <circle id="calorie-progress-bar" class="circle-bar" cx="60" cy="60" r="52" style="stroke-dasharray: 326.7; stroke-dashoffset: 326.7;" />
+                        </svg>
+                        <div class="circle-inner-text">
+                            <span class="calorie-label">剩餘</span>
+                            <span id="calorie-remaining" class="calorie-value">2,000</span>
+                            <span class="calorie-unit">kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="calorie-details">
+                        <div class="calorie-detail-item">
+                            <span class="detail-label">目標</span>
+                            <span id="calorie-target-display" class="detail-value">2,000</span>
+                            <span class="detail-unit">kcal</span>
+                        </div>
+                        <div class="calorie-divider"></div>
+                        <div class="calorie-detail-item">
+                            <span class="detail-label">已攝取</span>
+                            <span id="calorie-consumed" class="detail-value text-glow-orange">0</span>
+                            <span class="detail-unit">kcal</span>
+                        </div>
+                    </div>
+
+                    <!-- 三大營養素進度條 -->
+                    <div class="macros-container">
+                        <div class="macro-bar-item">
+                            <div class="macro-header">
+                                <span class="macro-name">🍗 蛋白質</span>
+                                <span class="macro-value"><span id="macro-p-current">0</span>g / <span id="macro-p-target">100</span>g</span>
+                            </div>
+                            <div class="macro-track">
+                                <div id="macro-p-bar" class="macro-fill bg-protein" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="macro-bar-item">
+                            <div class="macro-header">
+                                <span class="macro-name">🍞 碳水化合物</span>
+                                <span class="macro-value"><span id="macro-c-current">0</span>g / <span id="macro-c-target">250</span>g</span>
+                            </div>
+                            <div class="macro-track">
+                                <div id="macro-c-bar" class="macro-fill bg-carbs" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="macro-bar-item">
+                            <div class="macro-header">
+                                <span class="macro-name">🥑 脂肪</span>
+                                <span class="macro-value"><span id="macro-f-current">0</span>g / <span id="macro-f-target">66</span>g</span>
+                            </div>
+                            <div class="macro-track">
+                                <div id="macro-f-bar" class="macro-fill bg-fat" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 四大餐點列表區 -->
+                <div class="meal-list-section">
+                    <h2 class="section-title">今日餐點</h2>
+                    
+                    <div class="meal-grid">
+                        <!-- 早餐 -->
+                        <div class="glass-card meal-card" data-meal-type="breakfast">
+                            <div class="meal-card-header">
+                                <div class="meal-type-badge type-breakfast">🌅 早餐</div>
+                                <span id="meal-cal-breakfast" class="meal-card-cal">0 kcal</span>
+                            </div>
+                            <div id="meal-content-breakfast" class="meal-card-content empty">
+                                <div class="empty-state">
+                                    <div class="add-icon">+</div>
+                                    <p>拍照分析早餐</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 午餐 -->
+                        <div class="glass-card meal-card" data-meal-type="lunch">
+                            <div class="meal-card-header">
+                                <div class="meal-type-badge type-lunch">☀️ 午餐</div>
+                                <span id="meal-cal-lunch" class="meal-card-cal">0 kcal</span>
+                            </div>
+                            <div id="meal-content-lunch" class="meal-card-content empty">
+                                <div class="empty-state">
+                                    <div class="add-icon">+</div>
+                                    <p>拍照分析午餐</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 晚餐 -->
+                        <div class="glass-card meal-card" data-meal-type="dinner">
+                            <div class="meal-card-header">
+                                <div class="meal-type-badge type-dinner">🌙 晚餐</div>
+                                <span id="meal-cal-dinner" class="meal-card-cal">0 kcal</span>
+                            </div>
+                            <div id="meal-content-dinner" class="meal-card-content empty">
+                                <div class="empty-state">
+                                    <div class="add-icon">+</div>
+                                    <p>拍照分析晚餐</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 點心 -->
+                        <div class="glass-card meal-card" data-meal-type="snack">
+                            <div class="meal-card-header">
+                                <div class="meal-type-badge type-snack">🍪 點心</div>
+                                <span id="meal-cal-snack" class="meal-card-cal">0 kcal</span>
+                            </div>
+                            <div id="meal-content-snack" class="meal-card-content empty">
+                                <div class="empty-state">
+                                    <div class="add-icon">+</div>
+                                    <p>拍照分析點心</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 面板 2：歷史紀錄 (History) -->
+            <section id="panel-history" class="app-panel">
+                <div class="glass-card history-header-card">
+                    <h2 class="panel-title">歷史日誌</h2>
+                    <div class="date-selector-wrapper">
+                        <input type="date" id="history-date-picker" class="glass-input date-picker">
+                    </div>
+                </div>
+
+                <div id="history-summary-box" class="glass-card history-summary-card hidden">
+                    <div class="history-metrics-row">
+                        <div class="metric-box">
+                            <span class="m-label">卡路里攝取</span>
+                            <span id="history-cal-total" class="m-value">0</span>
+                            <span class="m-unit">kcal</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="m-label">蛋白質</span>
+                            <span id="history-macro-p" class="m-value text-protein">0</span>
+                            <span class="m-unit">g</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="m-label">碳水</span>
+                            <span id="history-macro-c" class="m-value text-carbs">0</span>
+                            <span class="m-unit">g</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="m-label">脂肪</span>
+                            <span id="history-macro-f" class="m-value text-fat">0</span>
+                            <span class="m-unit">g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="history-list" class="history-timeline">
+                    <!-- 歷史餐點清單將在此動態生成 -->
+                    <div class="history-empty-state">
+                        <div class="empty-icon">📅</div>
+                        <p>請選擇日期查看該日熱量紀錄</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 面板 3：設定面板 (Settings) -->
+            <section id="panel-settings" class="app-panel">
+                <!-- OpenRouter API 金鑰設定 -->
+                <div class="glass-card settings-card">
+                    <h3 class="settings-group-title">🔑 OpenRouter AI 設定</h3>
+                    
+                    <div class="input-group">
+                        <label for="settings-api-key" class="input-label">OpenRouter API 金鑰</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="settings-api-key" class="glass-input" placeholder="sk-or-v1-...">
+                            <button type="button" id="toggle-api-key" class="btn-icon">👁️</button>
+                        </div>
+                        <p class="input-hint">金鑰將儲存在您的本機瀏覽器 LocalStorage，絕對不經過第三方伺服器。</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="settings-model" class="input-label">視覺辨識模型 (Multimodal Model)</label>
+                        <select id="settings-model" class="glass-input">
+                            <option value="google/gemini-2.5-flash:free">google/gemini-2.5-flash:free (免費、極推薦)</option>
+                            <option value="meta-llama/llama-3.2-11b-vision-instruct:free">meta-llama/llama-3.2-11b-vision-instruct:free (免費)</option>
+                            <option value="google/gemini-2.5-pro:free">google/gemini-2.5-pro:free (免費、極高精準度)</option>
+                            <option value="google/gemini-2.5-flash">google/gemini-2.5-flash (付費版，非常便宜)</option>
+                            <option value="openai/gpt-4o-mini">openai/gpt-4o-mini (付費版)</option>
+                            <option value="custom">自訂模型 ID</option>
+                        </select>
+                    </div>
+
+                    <div id="custom-model-group" class="input-group hidden">
+                        <label for="settings-custom-model" class="input-label">自訂模型名稱 (ID)</label>
+                        <input type="text" id="settings-custom-model" class="glass-input" placeholder="例如: qwen/qwen-2-vl-72b-instruct">
+                    </div>
+                </div>
+
+                <!-- 每日營養目標設定 -->
+                <div class="glass-card settings-card">
+                    <h3 class="settings-group-title">🎯 每日營養目標</h3>
+                    
+                    <div class="input-row">
+                        <div class="input-group percent-50">
+                            <label for="settings-target-cal" class="input-label">每日卡路里目標 (kcal)</label>
+                            <input type="number" id="settings-target-cal" class="glass-input" min="500" max="10000" value="2000">
+                        </div>
+                    </div>
+
+                    <p class="input-label">三大營養素比例 (需加總為 100%)</p>
+                    <div class="macro-target-sliders">
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>🍖 蛋白質比例</span>
+                                <span id="val-protein-percent">20%</span>
+                            </div>
+                            <input type="range" id="settings-p-percent" class="glass-range slider-protein" min="0" max="100" value="20">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>🍞 碳水比例</span>
+                                <span id="val-carbs-percent">50%</span>
+                            </div>
+                            <input type="range" id="settings-c-percent" class="glass-range slider-carbs" min="0" max="100" value="50">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>🥑 脂肪比例</span>
+                                <span id="val-fat-percent">30%</span>
+                            </div>
+                            <input type="range" id="settings-f-percent" class="glass-range slider-fat" min="0" max="100" value="30">
+                        </div>
+                    </div>
+                    <div id="macro-error-msg" class="macro-error-msg hidden">⚠️ 三大營養素比例加總不等於 100%（目前：<span id="macro-current-total">100</span>%），請調整至 100%！</div>
+                </div>
+
+                <!-- 資料備份管理 -->
+                <div class="glass-card settings-card">
+                    <h3 class="settings-group-title">💾 資料管理與備份</h3>
+                    <div class="btn-group-row">
+                        <button id="btn-export-data" class="btn btn-secondary">📤 匯出資料 (JSON)</button>
+                        <button id="btn-import-trigger" class="btn btn-secondary">📥 匯入資料 (JSON)</button>
+                        <input type="file" id="import-file-input" accept=".json" class="hidden">
+                    </div>
+                    <div class="danger-zone">
+                        <button id="btn-clear-data" class="btn btn-danger">🗑️ 刪除所有紀錄</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部標籤導航欄 (TabBar) -->
+        <nav class="app-tabbar">
+            <button class="tab-item active" data-target="panel-dashboard">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">今日紀錄</span>
+            </button>
+            <button class="tab-item" data-target="panel-history">
+                <span class="tab-icon">📅</span>
+                <span class="tab-label">歷史日誌</span>
+            </button>
+            <button class="tab-item" data-target="panel-settings">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-label">設定</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 隱藏的檔案上傳輸入項 (用於相機/選取相片) -->
+    <input type="file" id="camera-file-input" accept="image/*" class="hidden">
+
+    <!-- ============================================== -->
+    <!-- AI 拍照分析與編輯 Modal -->
+    <!-- ============================================== -->
+    <div id="modal-analyzer" class="modal-overlay hidden">
+        <div class="modal-content glass-modal animate-slide-up">
+            <div class="modal-header">
+                <h3 id="analyzer-modal-title">AI 食物熱量分析</h3>
+                <button type="button" id="btn-close-analyzer" class="btn-close">&times;</button>
+            </div>
+            
+            <div class="modal-scrollable-body">
+                <!-- 食物照片與雷射掃描動畫區 -->
+                <div class="scanner-container">
+                    <img id="scanned-image-preview" src="" alt="食物照片">
+                    <div id="scanner-laser" class="laser-line hidden"></div>
+                    <div id="upload-placeholder" class="upload-placeholder hidden">
+                        <span>📸 載入圖片中...</span>
+                    </div>
+                </div>
+
+                <!-- 階段 1: 正在分析中的狀態卡 -->
+                <div id="analysis-loading-box" class="glass-card status-card hidden">
+                    <div class="spinner"></div>
+                    <div class="status-steps">
+                        <div id="step-compress" class="status-step active">⚡ 壓縮圖片並準備...</div>
+                        <div id="step-send" class="status-step">🌐 連接 OpenRouter API...</div>
+                        <div id="step-ai" class="status-step">🧠 AI 影像識別與營養分析...</div>
+                    </div>
+                </div>
+
+                <!-- 階段 2: 編輯與確認表單 -->
+                <div id="analysis-result-box" class="hidden">
+                    <div class="glass-card result-info-card">
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="result-food-name" class="input-label">🍜 食物名稱</label>
+                                <input type="text" id="result-food-name" class="glass-input">
+                            </div>
+                        </div>
+
+                        <div class="form-row flex-row">
+                            <div class="input-group percent-50">
+                                <label for="result-calories" class="input-label">🔥 熱量 (kcal)</label>
+                                <input type="number" id="result-calories" class="glass-input">
+                            </div>
+                            <div class="input-group percent-50">
+                                <label for="result-weight" class="input-label">⚖️ 預估重量 (g)</label>
+                                <input type="number" id="result-weight" class="glass-input">
+                            </div>
+                        </div>
+
+                        <p class="input-label">🍗 三大營養素重量 (克)</p>
+                        <div class="form-row flex-row text-center">
+                            <div class="input-group percent-33">
+                                <label for="result-protein" class="input-label text-protein">蛋白質 (g)</label>
+                                <input type="number" id="result-protein" class="glass-input" step="0.1">
+                            </div>
+                            <div class="input-group percent-33">
+                                <label for="result-carbs" class="input-label text-carbs">碳水 (g)</label>
+                                <input type="number" id="result-carbs" class="glass-input" step="0.1">
+                            </div>
+                            <div class="input-group percent-33">
+                                <label for="result-fat" class="input-label text-fat">脂肪 (g)</label>
+                                <input type="number" id="result-fat" class="glass-input" step="0.1">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="result-ai-notes" class="input-label">💡 AI 營養點評</label>
+                            <textarea id="result-ai-notes" class="glass-input textarea-notes" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btn-cancel-save" class="btn btn-secondary">取消</button>
+                <button type="button" id="btn-confirm-save" class="btn btn-primary hidden">💾 確認保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局提示框 Toast -->
+    <div id="toast-notification" class="toast-container hidden">
+        <span id="toast-message">提示訊息</span>
+    </div>
+
+    <!-- 腳本引入 -->
+    <script src="app.js"></script>
+</body>
+</html>
